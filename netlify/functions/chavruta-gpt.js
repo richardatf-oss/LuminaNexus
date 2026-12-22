@@ -44,9 +44,9 @@ exports.handler = async (event, context) => {
     };
 
     const payload = {
-      model: "gpt-4o-mini",
+      model: process.env.OPENAI_CHAVRUTA_MODEL?.trim() || "gpt-6-luna",
       messages: [systemMessage, ...messages],
-      temperature: 0.4,
+      reasoning_effort: "none",
     };
 
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
