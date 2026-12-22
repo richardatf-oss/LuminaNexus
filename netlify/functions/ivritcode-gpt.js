@@ -73,7 +73,8 @@ You are the IvritCode Chavruta for ivritcode.org.
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
+        model: process.env.OPENAI_IVRITCODE_MODEL?.trim() || "gpt-6-luna",
+        reasoning: { effort: "none" },
         input: [
           {
             role: "system",
@@ -99,13 +100,13 @@ You are the IvritCode Chavruta for ivritcode.org.
 
     const data = await response.json();
 
-    // Very simple extraction of final text
-    const content =
-      data.output &&
-      data.output[0] &&
-      data.output[0].content &&
-      data.output[0].content[0] &&
-      data.output[0].content[0].text;
+    // Responses can include reasoning items before the assistant message.
+    const content = (data.output || [])
+      .filter(item => item.type === "message")
+      .flatMap(item => item.content || [])
+      .filter(part => part.type === "output_text")
+      .map(part => part.text)
+      .join("");
 
     let payload;
     try {
